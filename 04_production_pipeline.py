@@ -90,6 +90,7 @@ class GrabThread(threading.Thread):
         self.queue     = out_queue
         self.stats     = stats
         self.stop      = stop_event
+        self.seen_codes = set()
 
     def run(self):
         cam = self.cam
@@ -107,6 +108,9 @@ class GrabThread(threading.Thread):
                     self.stats["incomplete"] += 1
                 elif ret != 0x80000007:
                     self.stats["grab_errors"] += 1
+                    if ret not in self.seen_codes:   # print each new code once
+                        self.seen_codes.add(ret)
+                        print(f"  [WARN] GetImageBuffer: 0x{ret & 0xFFFFFFFF:08X}")
                 continue
 
             try:
