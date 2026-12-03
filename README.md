@@ -13,7 +13,7 @@ pip install numpy opencv-python
 Copy `MvCameraControl.py`, `MvErrorDefine.py`, and `CameraParams_header.py`
 from your MVS SDK installation into this directory.
 
-**Tested on:** Hikrobot MV-CS016-10GC · Zyxel XMG-105HP 2.5GbE ·
+**Developed and tested on:** Hikrobot MV-CS016-10GC · Zyxel XMG-105HP 2.5GbE ·
 Windows 11 and Ubuntu 22.04 · MVS SDK 4.x · Python 3.10
 
 ---
@@ -25,7 +25,7 @@ Windows 11 and Ubuntu 22.04 · MVS SDK 4.x · Python 3.10
 | `01_network_check.py`       | Pre-flight: NIC MTU, socket buffers, camera ping, SDK check |
 | `02_camera_acquire.py`      | Basic single/multi-frame acquisition, PNG save, warmup |
 | `03_trigger_acquire.py`     | Software trigger — interactive or timed interval |
-| `04_production_pipeline.py` | Threaded grab+process queue, live stats, frame drop detection |
+| `04_production_pipeline.py` | Threaded grab+process queue, live stats, frame drop and incomplete-frame detection |
 | `05_hardware_trigger.py`    | Hardware trigger GPIO Line 0, latency benchmarking |
 
 ---

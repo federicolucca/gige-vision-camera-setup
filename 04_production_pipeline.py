@@ -100,8 +100,12 @@ class GrabThread(threading.Thread):
             stOut = mvcam.MV_FRAME_OUT()
             ret = cam.MV_CC_GetImageBuffer(stOut, 200)  # 200ms timeout
             if ret != 0:
-                # Timeout or error — just poll again
-                if ret != 0x8000000B:  # ignore "no data" code
+                # 0x80000007 MV_E_NODATA: no frame yet, poll again.
+                # 0x8000000B MV_E_ABNORMAL_IMAGE: incomplete frame (lost packets),
+                # a network symptom: count it separately, never ignore it.
+                if ret == 0x8000000B:
+                    self.stats["incomplete"] += 1
+                elif ret != 0x80000007:
                     self.stats["grab_errors"] += 1
                 continue
 
@@ -199,12 +203,14 @@ def print_stats(stats: dict, interval_s: float = 2.0, stop: threading.Event = No
         saved     = stats["saved"]
         errors    = stats["grab_errors"]
         black     = stats["black_frames"]
+        incompl   = stats["incomplete"]
         d_grabbed = grabbed - last["grabbed"]
         fps = d_grabbed / interval_s
         q_depth = stats.get("queue_depth", 0)
         print(f"  FPS={fps:5.1f}  grabbed={grabbed:6d}  "
               f"dropped={dropped:4d}  processed={processed:6d}  "
-              f"saved={saved:4d}  black={black:3d}  errors={errors:3d}")
+              f"saved={saved:4d}  black={black:3d}  incomplete={incompl:3d}  "
+              f"errors={errors:3d}")
         last.update(stats)
 
 
@@ -231,7 +237,7 @@ def main():
 
     stats = {
         "grabbed": 0, "dropped": 0, "processed": 0,
-        "saved": 0, "grab_errors": 0, "black_frames": 0,
+        "saved": 0, "grab_errors": 0, "black_frames": 0, "incomplete": 0,
     }
     frame_queue = queue.Queue(maxsize=args.maxq)
     stop_event  = threading.Event()
